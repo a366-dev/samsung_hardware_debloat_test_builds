@@ -39,27 +39,25 @@ generate_removable_sysconfig() {
 EOF
 }
 
-download_from_samsungstore() {
-    local PACKAGE_LABEL="$1"
-    local PACKAGE_NAME="$2"
+add_app_to_list() {
+    local APP_NAME="$1"
+    local GROUP="$2"
+    local DESC="$3"
+    local SOURCE_NAME="$4"
+    local SOURCE_URL="$5"
 
-    local PACKAGE_LABEL_NO_SPACES="${PACKAGE_LABEL// /}"
-    local TARGET_DIR="$CAPPS/preload/${PACKAGE_LABEL_NO_SPACES}_preload"
-    
-    echo -e "\e[3;36m[+] Downloading latest $PACKAGE_LABEL\e[0m"
-    
-    mkdir "$TARGET_DIR"
-    OUT_DIR="$TARGET_DIR" \
-        OUT_NAME="$PACKAGE_LABEL_NO_SPACES.apk" \
-        bash $SCRIPT_ROOT_DIR/sad.sh \
-        -m "$MODEL" \
-        -v "$SDK" \
-        -p "$PACKAGE_NAME"
-
-    if [[ $? != 0 ]]; then
-        echo -e "\e[1;31m[-] Failed to download $PACKAGE_LABEL.apk\e[0m"
-        return 1
-    fi
+    jq --arg name "$APP_NAME" \
+       --arg group "$APP_GROUP" \
+       --arg desc "$APP_DESC" \
+       --arg source_name "$SOURCE_NAME" \
+       --arg source_url "$SOURCE_URL" \
+       '. += [{
+           "name": $name,
+           "group": $group,
+           "desc": $desc,
+           "source_name": $source_name,
+           "source_url": $source_url
+       }]' download_apps.json > download_apps.tmp && mv download_apps.tmp download_apps.json
 }
 
 download_from_github() {
@@ -67,6 +65,8 @@ download_from_github() {
     local APP_TYPE="$2"       # preload / priv-app
     local APP_NAME="$3"
     local REGEX_MASK="$4"     # mask for link search
+    local APP_DESC="$5"
+    local APP_SOURCE_URL="$6"
     local TARGET_DIR
     
     echo -e "\e[3;36m[+] Downloading latest $APP_NAME\e[0m"
@@ -98,11 +98,15 @@ download_from_github() {
         echo -e "\e[1;31m[-] Failed to download $APP_NAME.apk\e[0m"
         exit 1
     fi
+
+    add_app_to_list "$APP_NAME" "$APP_TYPE" "$APP_DESC" "$APP_SOURCE_URL" "GitHub"
 }
 
 download_from_fdroid() {
     local PACKAGE_LABEL="$1"
     local PACKAGE_NAME="$2"
+    local PACKAGE_DESC="$3"
+    local PACKAGE_SOURCE_URL="$4"
     
     local PACKAGE_LABEL_NO_SPACES="${PACKAGE_LABEL// /}"
     
@@ -115,53 +119,87 @@ download_from_fdroid() {
         echo -e "\e[1;31m[-] Failed to download $PACKAGE_LABEL.apk\e[0m"
         exit 1
     fi
+
+    add_app_to_list "$PACKAGE_LABEL" "preload" "$PACKAGE_DESC" "$PACKAGE_SOURCE_URL" "F-Droid"
 }
 
-# if [[ "$CLEAN_MODE" == 'e' ]]; then
-#     echo -e '\e[3;36m[+] Downloading latest microG\e[0m'
-#
-#     curl -Ls -H 'Accept: application/vnd.github+json' https://api.github.com/repos/microg/GmsCore/releases | jq '.[0]' > "$CAPPS/GmsCore.json"
-#     if [[ $? != 0 ]]; then
-#         echo -e '\e[1;31m[-] Failed to get latest release\e[0m'
-#         exit 1
-#     fi
-#     
-#     mkdir "$CAPPS/priv-app/GmsCore"
-#     curl -L $(cat "$CAPPS/GmsCore.json" | rg -e "\"browser_download_url\": \"(https://.*com.google.android.gms-[^-]*-hw\.apk)\"" -or '$1') -o "$CAPPS/priv-app/GmsCore/GmsCore.apk"
-#     if [[ $? != 0 ]]; then
-#         echo -e '\e[1;31m[-] Failed to download GmsCore.apk\e[0m'
-#         exit 1
-#     fi
-#
-#     mkdir "$CAPPS/priv-app/FakeStore"
-#     curl -L $(cat "$CAPPS/GmsCore.json" | rg -e "\"browser_download_url\": \"(https://.*com.android.vending-[^-]*-hw\.apk)\"" -or '$1') -o "$CAPPS/priv-app/FakeStore/FakeStore.apk"
-#     if [[ $? != 0 ]]; then
-#         echo -e '\e[1;31m[-] Failed to download FakeStore.apk\e[0m'
-#         exit 1
-#     fi
-# fi
+download_from_samsungstore() {
+    local PACKAGE_LABEL="$1"
+    local PACKAGE_NAME="$2"
+    local PACKAGE_DESC="$3"
+    local PACKAGE_SOURCE_URL="$4"
 
-# echo -e '\e[3;36m[+] Downloading latest F-Droid\e[0m'
-# mkdir "$CAPPS/preload/FDroid_preload"
-#
-# curl -L 'https://f-droid.org/F-Droid.apk' -o "$CAPPS/preload/FDroid_preload/FDroid.apk"
-# if [[ $? != 0 ]]; then
-#     echo -e '\e[1;31m[-] Failed to download F-Droid.apk\e[0m'
-#     exit 1
-# fi
+    local PACKAGE_LABEL_NO_SPACES="${PACKAGE_LABEL// /}"
+    local TARGET_DIR="$CAPPS/preload/${PACKAGE_LABEL_NO_SPACES}_preload"
+    
+    echo -e "\e[3;36m[+] Downloading latest $PACKAGE_LABEL\e[0m"
+    
+    mkdir "$TARGET_DIR"
+    OUT_DIR="$TARGET_DIR" \
+        OUT_NAME="$PACKAGE_LABEL_NO_SPACES.apk" \
+        bash $SCRIPT_ROOT_DIR/sad.sh \
+        -m "$MODEL" \
+        -v "$SDK" \
+        -p "$PACKAGE_NAME"
 
-download_from_github 'florisboard/florisboard' 'preload' 'FloridBoard' 'https://.*florisboard.*\.apk'
-download_from_github 'libre-tube/LibreTube' 'preload' 'LibreTube' 'https://.*app-release\.apk'
-download_from_github 'PVOT-OSS/Messages' 'preload' 'Messages' 'https://.*Messages-.*release\.apk'
+    if [[ $? != 0 ]]; then
+        echo -e "\e[1;31m[-] Failed to download $PACKAGE_LABEL.apk\e[0m"
+        return 1
+    fi
+    
+    add_app_to_list "$PACKAGE_LABEL" "preload" "$PACKAGE_DESC" "$PACKAGE_SOURCE_URL" "Samsung Store"
+}
 
-download_from_fdroid 'Fennec' 'org.mozilla.fennec_fdroid'
-download_from_fdroid 'Aurora Store' 'com.aurora.store'
+if [[ "$CLEAN_MODE" == 'e' ]]; then
+    echo -e '\e[3;36m[+] Downloading latest microG\e[0m'
 
-download_from_samsungstore 'VoiceRecorder' 'com.sec.android.app.voicenote'
-download_from_samsungstore 'MyFiles' 'com.sec.android.app.myfiles'
-download_from_samsungstore 'Clock' 'com.sec.android.app.clockpackage'
-download_from_samsungstore 'Calendar' 'com.samsung.android.calendar'
-download_from_samsungstore 'Calculator' 'com.sec.android.app.popupcalculator'
+    curl -Ls -H 'Accept: application/vnd.github+json' https://api.github.com/repos/microg/GmsCore/releases | jq '.[0]' > "$CAPPS/GmsCore.json"
+    if [[ $? != 0 ]]; then
+        echo -e '\e[1;31m[-] Failed to get latest release\e[0m'
+        exit 1
+    fi
+    
+    mkdir "$CAPPS/priv-app/GmsCore"
+    curl -L $(cat "$CAPPS/GmsCore.json" | rg -e "\"browser_download_url\": \"(https://.*com.google.android.gms-[^-]*-hw\.apk)\"" -or '$1') -o "$CAPPS/priv-app/GmsCore/GmsCore.apk"
+    if [[ $? != 0 ]]; then
+        echo -e '\e[1;31m[-] Failed to download GmsCore.apk\e[0m'
+        exit 1
+    fi
+    
+    add_app_to_list "microG" "priv-app" "Open-source implementation of Google services" "GitHub" "https://github.com/microg/GmsCore"
+
+    mkdir "$CAPPS/priv-app/FakeStore"
+    curl -L $(cat "$CAPPS/GmsCore.json" | rg -e "\"browser_download_url\": \"(https://.*com.android.vending-[^-]*-hw\.apk)\"" -or '$1') -o "$CAPPS/priv-app/FakeStore/FakeStore.apk"
+    if [[ $? != 0 ]]; then
+        echo -e '\e[1;31m[-] Failed to download FakeStore.apk\e[0m'
+        exit 1
+    fi
+    
+    add_app_to_list "FakeStore" "priv-app" "Play Store identity spoofing for apps" "GitHub" "https://github.com/microg/GmsCore"
+fi
+
+echo -e '\e[3;36m[+] Downloading latest F-Droid\e[0m'
+mkdir "$CAPPS/preload/FDroid_preload"
+
+curl -L 'https://f-droid.org/F-Droid.apk' -o "$CAPPS/preload/FDroid_preload/FDroid.apk"
+if [[ $? != 0 ]]; then
+    echo -e '\e[1;31m[-] Failed to download F-Droid.apk\e[0m'
+    exit 1
+fi
+add_app_to_list "F-Droid" "preload" "FOSS app repository" "F-Droid" "https://f-droid.org"
+
+download_from_github 'florisboard/florisboard' 'preload' 'FloridBoard' 'https://.*florisboard.*\.apk' 'Privacy-respecting keyboard' 'https://github.com/florisboard/florisboard'
+download_from_github 'libre-tube/LibreTube' 'preload' 'LibreTube' 'https://.*app-release\.apk' 'Privacy-friendly YouTube client' 'https://github.com/libre-tube/LibreTube'
+download_from_github 'PVOT-OSS/Messages' 'preload' 'Messages' 'https://.*Messages-.*release\.apk' 'Clean and simple open-source SMS client' 'https://github.com/PVOT-OSS/Messages'
+
+download_from_fdroid 'Fennec' 'org.mozilla.fennec_fdroid' 'Firefox-based browser with telemetry stripped' 'https://f-droid.org/en/packages/org.mozilla.fennec_fdroid'
+download_from_fdroid 'Aurora Store' 'com.aurora.store' 'Anonymous Google Play client' 'https://f-droid.org/en/packages/com.aurora.store'
+
+download_from_samsungstore 'VoiceRecorder' 'com.sec.android.app.voicenote' 'Record high-quality sound in a variety of situations quickly and easily with the Voice Recordings app.' 'https://galaxystore.samsung.com/detail/com.sec.android.app.voicenote'
+download_from_samsungstore 'MyFiles' 'com.sec.android.app.myfiles' '"My Files" manages all the files on your smartphone, just like a file explorer on your computer.' 'https://galaxystore.samsung.com/detail/com.sec.android.app.myfiles'
+download_from_samsungstore 'Clock' 'com.sec.android.app.clockpackage' 'The Clock app provides Alarm, World Clock, Stopwatch, and Timer features. Use the Clock app to manage your time efficiently, as well as check the weather by city.' 'https://galaxystore.samsung.com/detail/com.sec.android.app.clockpackage'
+download_from_samsungstore 'Calendar' 'com.samsung.android.calendar' 'Plan your life smartly with Samsung Calendar!' 'https://galaxystore.samsung.com/detail/com.samsung.android.calendar'
+download_from_samsungstore 'Calculator' 'com.sec.android.app.popupcalculator' 'It provides features to make simple arithmetic calculations and scientific calculations.' 'https://galaxystore.samsung.com/detail/com.sec.android.app.popupcalculator'
 
 echo -e '\e[3;36m[+] Generating XML files\e[0m'
 

@@ -6,10 +6,22 @@ permissions:
 
 on:
   workflow_dispatch:
-    inputs:
+    # inputs:
 
 # Build info:
 #   BI_FWVER: FW Version (e.g. A366EXXSEDZL1/A366EOXEEDZL1/A366EXXSEDZL1/A366EXXSEDZL1)
+#   BI_FWSIZE_BEFORE: Unpacked FW size before modifying [GB]
+#   BI_FWSIZE_AFTER: Unpacked FW size after modifying [GB]
+#   BI_FWSIZE_DIFF: Difference between BI_FWSIZE_BEFORE and BI_FWSIZE_AFTER [GB]
+#   BI_FW_ONEUI_VER: OneUI Version
+#   BI_FW_ANDROID_VER: Android Version
+#   BI_FW_BOOTLOADER_BIT: Bootloader Bit
+#   BI_FWSUM_WAS: Programs count before modifying
+#   BI_FWSUM_REMOVED: Removed programs count after modifying
+#   BI_FWSUM_KEPT: Difference between BI_FWSUM_WAS and BI_FWSUM_REMOVED (BI_FWSUM_WAS - BI_FWSUM_REMOVED)
+#   BI_FWSUM_ADDED: Added programs count
+#
+#   BI_FWADDED_APPS: FULL list of added applications [String]
 
 jobs:
   build:
@@ -63,3 +75,10 @@ jobs:
           path: ${{ env.ROOT }}/debloater_output/prism.img
           archive: false
           if-no-files-found: error
+
+      - name: Debug via SSH on failure
+        if: failure()
+        uses: mxschmitt/action-tmate@v3
+        timeout-minutes: 30
+        with:
+          limit-access-to-actor: true

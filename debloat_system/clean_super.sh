@@ -148,12 +148,6 @@ bash "$SCRIPT_ROOT_DIR/download_apps.sh" "$MODEL" "$SDK" "$ROOT_DIR" "$CLEAN_MOD
 
 OUT_DIR="$OUT_DIR" bash "$SCRIPT_ROOT_DIR/clean_prism.sh" -c "$CSC" -t "$ROOT_DIR"
 
-# OUT_DIR="$ROOT_DIR" bash "$SCRIPT_ROOT_DIR/floris_overlay.sh" -p 1 -v "$SDK"
-# if [[ $? != 0 ]]; then
-#     echo -e '\e[1;31m[-] Failed to download android.jar\e[0m'
-#     exit 1
-# fi
-
 echo -e '\e[3;36m[+] Extracting super.img.lz4 from AP\e[0m'
 tar -xf "$AP" -C "$ROOT_DIR" super.img.lz4 &> /dev/null
 if [[ $? != 0 ]]; then
@@ -364,18 +358,6 @@ sudo xmlstarlet ed -L -u "//package[@name='com.samsung.android.honeyboard']/@nam
 echo -e "\e[3;36m[+] Deleting com.samsung.android.honeyboard from floating_feature.xml\e[0m"
 sudo xmlstarlet ed -L -d "//SEC_FLOATING_FEATURE_SIP_CONFIG_PACKAGE_NAME" $ROOT_DIR/super/system/system/etc/floating_feature.xml
 
-# echo -e "\e[3;36m[+] Building FlorisBoard overlay\e[0m"
-# OUT_DIR="$ROOT_DIR" bash "$SCRIPT_ROOT_DIR/floris_overlay.sh" -p 2 -v "$SDK"
-# sudo chown 0:0 "$ROOT_DIR/FlorisOverlay.apk" "$ROOT_DIR/config.xml"
-#
-# sudo mkdir -p "$ROOT_DIR/super/product/overlay/config"
-# sudo mv "$ROOT_DIR/config.xml" "$ROOT_DIR/super/product/overlay/config/config.xml"
-# add_selinux "$ROOT_DIR/super/product/overlay/config/config.xml"
-#
-# sudo mkdir -p "$ROOT_DIR/super/product/overlay"
-# sudo mv "$ROOT_DIR/FlorisOverlay.apk" "$ROOT_DIR/super/product/overlay"
-# add_selinux "$ROOT_DIR/super/product/overlay"
-
 echo -e "\e[3;36m[+] Removing g00gle XMLs\e[0m"
 sudo find "$ROOT_DIR/super/product/etc/permissions"                        \
           "$ROOT_DIR/super/product/etc/sysconfig"                          \
@@ -393,12 +375,12 @@ for ENTRY in "${IMAGES_TO_PATCH[@]}"; do
     sudo mkfs.erofs -T 1640995200 -b $BS -U $UUID "$ROOT_DIR/super/${IMAGE}_a.img" "$ROOT_DIR/super/$IMAGE" &> /dev/null
 done
 
-# echo -e "   \e[3;36m[*] Packing product.img\e[0m"
-# mkfs.erofs -zlz4hc "$ROOT_DIR/super/product_a.img" "$ROOT_DIR/super/product" --all-root &> /dev/null
-# echo -e "   \e[3;36m[*] Packing system.img\e[0m"
-# mkfs.erofs -zlz4hc "$ROOT_DIR/super/system_a.img" "$ROOT_DIR/super/system" --all-root &> /dev/null
-# echo -e "   \e[3;36m[*] Packing system_ext.img\e[0m"
-# mkfs.erofs -zlz4hc "$ROOT_DIR/super/system_ext_a.img" "$ROOT_DIR/super/system_ext" --all-root &> /dev/null
+echo -e "   \e[3;36m[*] Packing product.img\e[0m"
+mkfs.erofs -zlz4hc "$ROOT_DIR/super/product_a.img" "$ROOT_DIR/super/product" --all-root &> /dev/null
+echo -e "   \e[3;36m[*] Packing system.img\e[0m"
+mkfs.erofs -zlz4hc "$ROOT_DIR/super/system_a.img" "$ROOT_DIR/super/system" --all-root &> /dev/null
+echo -e "   \e[3;36m[*] Packing system_ext.img\e[0m"
+mkfs.erofs -zlz4hc "$ROOT_DIR/super/system_ext_a.img" "$ROOT_DIR/super/system_ext" --all-root &> /dev/null
 
 echo -e '\e[3;36m[+] Generating lpmake command\e[0m'
 LPMAKE_CMD="$(OUT_DIR="$OUT_DIR" bash "$SCRIPT_ROOT_DIR/gen_lpmake.sh" "$ROOT_DIR")"
