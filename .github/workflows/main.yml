@@ -8,6 +8,9 @@ on:
   workflow_dispatch:
     inputs:
 
+# Build info:
+#   BI_FWVER: FW Version (e.g. A366EXXSEDZL1/A366EOXEEDZL1/A366EXXSEDZL1/A366EXXSEDZL1)
+
 jobs:
   build:
     name: "Build the firmware"
@@ -38,9 +41,6 @@ jobs:
         with:
           swap-size-gb: 25          # 10-24 GB is common for heavy LTO
         # swap-space-path: /mnt/swapfile   # optional
-
-      - name: Setup env
-        uses: ./.github/actions/env
 
       - name: Setup dependencies
         uses: ./.github/actions/dependencies

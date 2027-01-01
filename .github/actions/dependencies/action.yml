@@ -3,12 +3,19 @@ name: Fetch dependencies
 runs:
   using: composite
   steps:
+    - name: Setup ROOT
+      shell: bash
+      run: |
+        ROOT="$GITHUB_WORKSPACE"
+        echo "ROOT=$ROOT" >> $GITHUB_ENV
+
     - name: Download samloader-rs
       shell: bash
       run: |
-        curl -L https://github.com/topjohnwu/samloader-rs/releases/download/2.0.0/samloader-v2.0.0-linux-x86_64.tar.xz -o samloader.tar.xz
-        tar -xf samloader.tar.xz
-        rm samloader.tar.xz
+        curl -L https://github.com/topjohnwu/samloader-rs/releases/download/3.0.0/samloader-v3.0.0-linux-x86_64.zip -o samloader.zip
+        unzip samloader
+        rm samloader.zip
+
     - name: Install System Dependencies via APT
       shell: bash
       run: |
@@ -40,10 +47,22 @@ runs:
       run: |
         chmod +x debloat_system/*.sh
 
+    - name: Get FW version
+      shell: bash
+      run: |
+        if ! BI_FWVER="$(./samloader check-update -m SM-A366E -r CAU)"; then
+          echo "Failed to get the latest FW version"
+          exit 1
+        fi
+        echo "BI_FWVER=$BI_FWVER" >> $GITHUB_ENV
+
     - name: Download the Firmware
       shell: bash
       run: |
-        ./samloader download -m SM-A366E -r CAU -v A366EXXU4BYI7/A366EOXE4BYI7/A366EXXU4BYI7/A366EXXU4BYI7 -o firmware.zip
+        if ! $(./samloader download -m SM-A366E -r CAU -v "$BI_FWVER" --no-extract -o firmware.zip); then
+          echo "Failed to download the FW"
+          exit 1
+        fi
 
     - name: Unpack the Firmware
       shell: bash
