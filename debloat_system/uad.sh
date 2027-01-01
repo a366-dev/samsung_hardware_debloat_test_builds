@@ -146,7 +146,7 @@ while read -r APP; do
             done
             sudo rm -rf $APP
             REMOVED_COUNT=$(( $REMOVED_COUNT + 1 ))
-            if [[ "$APP" == "GmsCore" ]]; then
+            if [[ "$PACKAGE_NAME" == "com.google.android.gms" ]]; then
                 echo "FOUND"
                 exit 1
             fi
