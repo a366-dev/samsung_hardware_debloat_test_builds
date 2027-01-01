@@ -303,6 +303,7 @@ for CAPP_PRIV in $CAPPS_PRIV; do
     [[ -z "$CAPP_PRIV" ]] && continue
     CAPP_PRIV_NAME=$(basename "$CAPP_PRIV")
     echo -e "   \e[3;36m[*] Adding $CAPP_PRIV_NAME\e[0m"
+    sudo rm -rf "$ROOT_DIR/super/product/priv-app/$CAPP_PRIV_NAME" &> /dev/null
     sudo mv "$CAPP_PRIV" "$ROOT_DIR/super/product/priv-app"
     add_selinux "$ROOT_DIR/super/product/priv-app/$CAPP_PRIV_NAME"
 done
