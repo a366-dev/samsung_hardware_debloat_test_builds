@@ -146,6 +146,10 @@ while read -r APP; do
             done
             sudo rm -rf $APP
             REMOVED_COUNT=$(( $REMOVED_COUNT + 1 ))
+            if [[ "$APP" == "GmsCore" ]]; then
+                echo "FOUND"
+                exit 1
+            fi
         else
             echo -e '       \e[3;32m[+] Seems like this app is whitelisted. Skipping\e[0m'
         fi
