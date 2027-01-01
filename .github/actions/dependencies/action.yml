@@ -59,7 +59,7 @@ runs:
     - name: Download the Firmware
       shell: bash
       run: |
-        if ! $(./samloader download -m SM-A366E -r CAU -v "$BI_FWVER" --no-extract -o firmware.zip); then
+        if ! ./samloader download -m SM-A366E -r CAU -v "$BI_FWVER" --no-extract -o firmware.zip; then
           echo "Failed to download the FW"
           exit 1
         fi
