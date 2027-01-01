@@ -358,15 +358,6 @@ sudo xmlstarlet ed -L -u "//package[@name='com.samsung.android.honeyboard']/@nam
 echo -e "\e[3;36m[+] Deleting com.samsung.android.honeyboard from floating_feature.xml\e[0m"
 sudo xmlstarlet ed -L -d "//SEC_FLOATING_FEATURE_SIP_CONFIG_PACKAGE_NAME" $ROOT_DIR/super/system/system/etc/floating_feature.xml
 
-echo -e "\e[3;36m[+] Removing g00gle XMLs\e[0m"
-sudo find "$ROOT_DIR/super/product/etc/permissions"                        \
-          "$ROOT_DIR/super/product/etc/sysconfig"                          \
-          "$ROOT_DIR/super/product/etc/default-permissions"                \
-          "$ROOT_DIR/super/system/system/etc/permissions"                  \
-          "$ROOT_DIR/super/system/system/etc/sysconfig"                    \
-          -type f \( -name "*google*.xml" -o -name "*gms*.xml" \)          \
-          -printf "  \033[3;32m[*] Removing %f\033[0m\n" -exec sudo rm -f {} +
-
 echo -e "\e[3;36m[+] Packing FW back\e[0m"
 
 for ENTRY in "${IMAGES_TO_PATCH[@]}"; do
