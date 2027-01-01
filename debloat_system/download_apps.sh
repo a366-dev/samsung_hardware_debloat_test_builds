@@ -40,15 +40,15 @@ EOF
 }
 
 add_app_to_list() {
-    local APP_NAME="$1"
+    local NAME="$1"
     local GROUP="$2"
     local DESC="$3"
     local SOURCE_NAME="$4"
     local SOURCE_URL="$5"
 
-    jq --arg name "$APP_NAME" \
-       --arg group "$APP_GROUP" \
-       --arg desc "$APP_DESC" \
+    jq --arg name "$NAME" \
+       --arg group "$GROUP" \
+       --arg desc "$DESC" \
        --arg source_name "$SOURCE_NAME" \
        --arg source_url "$SOURCE_URL" \
        '. += [{
