@@ -397,6 +397,6 @@ fi
 # tar -cvf "$PARENT_WORKING_DIRECTORY/super.tar" -C "$ROOT_DIR" super.img &> /dev/null
 
 echo -e "\e[3;36m[+] Removing working directory\e[0m"
-sudo rm -rf "$ROOT_DIR"
+# sudo rm -rf "$ROOT_DIR"
 
 echo -e "\e[3;36m[+] Now you can flash them through fastbootd. The images are located in $OUT_DIR\e[0m"
