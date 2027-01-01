@@ -24,11 +24,11 @@ generate_removable_sysconfig() {
     
     echo -e "   \e[3;36m[+] Generating removable sysconfig for $(basename "$PACKAGE_PATH")\e[0m"
 
-    local AAPT_RESULT=$(aapt dump badging "$PACKAGE_PATH" 2> /dev/null)
+    local AAPT_RESULT="$(aapt dump badging "$PACKAGE_PATH" 2> /dev/null)"
 
-    local PACKAGE_LABEL_NO_SPACES=$(echo "$AAPT_RESULT" | rg -e "application-label:\'([^\']+)\'" -or '$1')
+    local PACKAGE_LABEL_NO_SPACES="$(echo "$AAPT_RESULT" | rg -e "application-label:\'([^\']+)\'" -or '$1')"
     PACKAGE_LABEL_NO_SPACES="${PACKAGE_LABEL// /}"
-    local PACKAGE_NAME=$(echo "$AAPT_RESULT" | rg -e "package: name=\'([^\']+)\'" -or '$1')
+    local PACKAGE_NAME="$(echo "$AAPT_RESULT" | rg -e "package: name=\'([^\']+)\'" -or '$1')"
 
     cat << EOF > "$CAPPS/perms/sysconfig_$PACKAGE_LABEL_NO_SPACES.xml"
 <?xml version="1.0" encoding="utf-8"?>
@@ -78,14 +78,14 @@ download_from_github() {
     
     mkdir -p "$TARGET_DIR"
 
-    local GITHUB_API=$(curl -L -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$REPO/releases" 2>/dev/null | jq '.[0]')
+    local GITHUB_API="$(curl -L -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$REPO/releases" 2>/dev/null | jq 'first(.[] | select(.prerelease == false and .draft == false))')"
     
     if [[ $? -ne 0 || -z "$GITHUB_API" || "$GITHUB_API" == 'null' ]]; then
         echo -e "\e[1;31m[-] Failed to get latest release of $APP_NAME\e[0m"
         exit 1
     fi
 
-    local DOWNLOAD_URL=$(echo "$GITHUB_API" | rg -e "\"browser_download_url\": \"($REGEX_MASK)\"" -or '$1')
+    local DOWNLOAD_URL="$(echo "$GITHUB_API" | rg -e "\"browser_download_url\": \"($REGEX_MASK)\"" -or '$1')"
 
     if [[ -z "$DOWNLOAD_URL" ]]; then
         echo -e "\e[1;31m[-] Could not find APK matching pattern for $APP_NAME\e[0m"
@@ -113,7 +113,7 @@ download_from_fdroid() {
     echo -e "\e[3;36m[+] Downloading latest $PACKAGE_LABEL (F-Droid)\e[0m"
     mkdir "$CAPPS/preload/${PACKAGE_LABEL_NO_SPACES}_preload"
 
-    LATEST_PACKAGE_VERSION=$(curl -Ls "https://f-droid.org/api/v1/packages/$PACKAGE_NAME" | jq '.packages[0].versionCode')
+    LATEST_PACKAGE_VERSION="$(curl -Ls "https://f-droid.org/api/v1/packages/$PACKAGE_NAME" | jq '.packages[0].versionCode')"
     curl -L "https://f-droid.org/repo/${PACKAGE_NAME}_$LATEST_PACKAGE_VERSION.apk" -o "$CAPPS/preload/${PACKAGE_LABEL_NO_SPACES}_preload/Fennec.apk"
     if [[ $? != 0 ]]; then
         echo -e "\e[1;31m[-] Failed to download $PACKAGE_LABEL.apk\e[0m"
@@ -137,7 +137,7 @@ download_from_samsungstore() {
     mkdir "$TARGET_DIR"
     OUT_DIR="$TARGET_DIR" \
         OUT_NAME="$PACKAGE_LABEL_NO_SPACES.apk" \
-        bash $SCRIPT_ROOT_DIR/sad.sh \
+        bash "$SCRIPT_ROOT_DIR/sad.sh" \
         -m "$MODEL" \
         -v "$SDK" \
         -p "$PACKAGE_NAME"
@@ -150,17 +150,19 @@ download_from_samsungstore() {
     add_app_to_list "$PACKAGE_LABEL" "preload" "$PACKAGE_DESC" "$PACKAGE_SOURCE_URL" "Samsung Store"
 }
 
+echo "[]" > apps.json
+
 if [[ "$CLEAN_MODE" == 'e' ]]; then
     echo -e '\e[3;36m[+] Downloading latest microG\e[0m'
 
-    curl -Ls -H 'Accept: application/vnd.github+json' https://api.github.com/repos/microg/GmsCore/releases | jq '.[0]' > "$CAPPS/GmsCore.json"
+    curl -Ls -H 'Accept: application/vnd.github+json' https://api.github.com/repos/microg/GmsCore/releases | jq 'first(.[] | select(.prerelease == false and .draft == false))' > "$CAPPS/GmsCore.json"
     if [[ $? != 0 ]]; then
         echo -e '\e[1;31m[-] Failed to get latest release\e[0m'
         exit 1
     fi
     
     mkdir "$CAPPS/priv-app/GmsCore"
-    curl -L $(cat "$CAPPS/GmsCore.json" | rg -e "\"browser_download_url\": \"(https://.*com.google.android.gms-[^-]*-hw\.apk)\"" -or '$1') -o "$CAPPS/priv-app/GmsCore/GmsCore.apk"
+    curl -L "$(cat "$CAPPS/GmsCore.json" | rg -e "\"browser_download_url\": \"(https://.*com.google.android.gms-[^-]*-hw\.apk)\"" -or '$1')" -o "$CAPPS/priv-app/GmsCore/GmsCore.apk"
     if [[ $? != 0 ]]; then
         echo -e '\e[1;31m[-] Failed to download GmsCore.apk\e[0m'
         exit 1
@@ -169,7 +171,7 @@ if [[ "$CLEAN_MODE" == 'e' ]]; then
     add_app_to_list "microG" "priv-app" "Open-source implementation of Google services" "GitHub" "https://github.com/microg/GmsCore"
 
     mkdir "$CAPPS/priv-app/FakeStore"
-    curl -L $(cat "$CAPPS/GmsCore.json" | rg -e "\"browser_download_url\": \"(https://.*com.android.vending-[^-]*-hw\.apk)\"" -or '$1') -o "$CAPPS/priv-app/FakeStore/FakeStore.apk"
+    curl -L "$(cat "$CAPPS/GmsCore.json" | rg -e "\"browser_download_url\": \"(https://.*com.android.vending-[^-]*-hw\.apk)\"" -or '$1')" -o "$CAPPS/priv-app/FakeStore/FakeStore.apk"
     if [[ $? != 0 ]]; then
         echo -e '\e[1;31m[-] Failed to download FakeStore.apk\e[0m'
         exit 1
@@ -207,7 +209,7 @@ for DIR in "$CAPPS/priv-app"; do
     [[ -d "$DIR" ]] || continue
 
     while IFS= read -r APK_PATH; do
-        APK_NAME=$(basename "$APK_PATH" .apk)
+        APK_NAME="$(basename "$APK_PATH" .apk)"
         
         echo -e "   \e[3;36m[*] Generating $APK_NAME XMLs\e[0m"
         bash "$SCRIPT_ROOT_DIR/generate-perm-xml.sh" "$APK_PATH" &> /dev/null
