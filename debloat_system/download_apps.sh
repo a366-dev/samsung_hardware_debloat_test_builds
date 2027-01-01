@@ -190,7 +190,7 @@ if [[ $? != 0 ]]; then
 fi
 add_app_to_list "F-Droid" "preload" "FOSS app repository" "F-Droid" "https://f-droid.org"
 
-download_from_github 'florisboard/florisboard' 'preload' 'FloridBoard' 'https://.*florisboard.*\.apk' 'Privacy-respecting keyboard' 'https://github.com/florisboard/florisboard'
+download_from_github 'florisboard/florisboard' 'preload' 'FloridBoard' 'https://.*florisboard.*-stable\.apk' 'Privacy-respecting keyboard' 'https://github.com/florisboard/florisboard'
 download_from_github 'libre-tube/LibreTube' 'preload' 'LibreTube' 'https://.*app-release\.apk' 'Privacy-friendly YouTube client' 'https://github.com/libre-tube/LibreTube'
 download_from_github 'PVOT-OSS/Messages' 'preload' 'Messages' 'https://.*Messages-.*release\.apk' 'Clean and simple open-source SMS client' 'https://github.com/PVOT-OSS/Messages'
 
