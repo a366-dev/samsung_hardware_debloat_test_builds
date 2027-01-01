@@ -76,8 +76,9 @@ jobs:
           archive: false
           if-no-files-found: error
 
-      - name: Debug via SSH on failure
-        if: failure()
+      - name: Debug via SSH
+      # WARNING: Temporary solution for testing purposes. Remove it later
+        if: always()
         uses: owenthereal/action-upterm@v1
         timeout-minutes: 30
         with:
