@@ -49,7 +49,7 @@ jobs:
           testing: false
 
       - name: Setup more Swap (for LTO)
-        uses: thejerrybao/setup-swap-space@v1   # or pierotofy/set-swap-space
+        uses: pierotofy/set-swap-space@master   # or pierotofy/set-swap-space
         with:
           swap-size-gb: 25          # 10-24 GB is common for heavy LTO
         # swap-space-path: /mnt/swapfile   # optional
