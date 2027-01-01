@@ -150,7 +150,7 @@ download_from_samsungstore() {
     add_app_to_list "$PACKAGE_LABEL" "preload" "$PACKAGE_DESC" "$PACKAGE_SOURCE_URL" "Samsung Store"
 }
 
-echo "[]" > apps.json
+echo "[]" > download_apps.json
 
 if [[ "$CLEAN_MODE" == 'e' ]]; then
     echo -e '\e[3;36m[+] Downloading latest microG\e[0m'
